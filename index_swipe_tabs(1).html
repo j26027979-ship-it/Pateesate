@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="my">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ပုတီးစိပ်</title>
+<meta name="claude:search" content="A Burmese-language bead counter (mala or rosary tally). Tap the ring of beads to count, track completed rounds, undo or reset.">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Myanmar:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3e9dc;--ink:#3b1f14;--bead:#cdb59a;--on:#8a2f1d;--gold:#b97a12;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#23130d;--ink:#f5e6d3;--bead:#5a3b2a;--on:#e08a3c;--gold:#f0b84a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#23130d;--ink:#f5e6d3;--bead:#5a3b2a;--on:#e08a3c;--gold:#f0b84a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Serif Myanmar","Myanmar Text",serif;text-align:center}
+main{max-width:420px;margin:auto;padding:4px 16px 16px}
+h1{font-size:1.4rem;margin:8px 0}
+button,select{font:inherit;color:inherit;background:none;border:1px solid var(--bead);border-radius:8px;padding:8px 14px;cursor:pointer}
+select{background:var(--bg)}
+button:focus-visible{outline:3px solid var(--gold)}
+#tap{display:block;position:relative;overflow:hidden;height:380px;width:100%;border:0;padding:0;margin:8px 0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#tap::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:4px;margin-left:-2px;background:#7a1f16}
+.b{position:absolute;left:50%;width:62px;height:62px;margin-left:-31px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#e7b27a 0,#a4602f 28%,#6b3418 62%,#2e1308 100%);box-shadow:0 6px 9px rgba(0,0,0,.4);transition:top .18s ease-out}
+.b::after{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-linear-gradient(100deg,transparent 0 7px,rgba(40,12,0,.22) 8px 9px,transparent 10px 13px)}
+summary{cursor:pointer;padding:6px}
+input{width:20px;height:20px;vertical-align:middle}
+#pos{width:100%}
+.b:not(.g){filter:var(--f,none)}
+.b.g{background:radial-gradient(circle at 34% 28%,#ffe9a8,#c58a1c 40%,#6e4506)}
+#num{display:block;font-size:2.4rem;line-height:1.4}
+#tap{margin-top:0}
+@media (prefers-reduced-motion:reduce){.b{transition:none}}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+p{margin:6px 0;line-height:2}
+[hidden]{display:none!important}
+body{font-family:"Noto Sans Myanmar","Myanmar Text",sans-serif}
+header{display:flex;align-items:center;height:56px;padding:0 16px;background:#7a2b17;color:#fff;font-size:1.15rem;font-weight:700;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+main{padding:10px 16px 24px}
+.card{background:color-mix(in srgb,var(--bg),#fff 45%);border-radius:20px;padding:8px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(.card,.sheet){background:#38231a}}
+:root[data-theme="dark"] :is(.card,.sheet){background:#38231a}
+.card p{margin:0;font-size:.9rem}
+button{border:0;border-radius:24px;min-height:48px;padding:8px 22px;background:color-mix(in srgb,var(--on),transparent 82%)}
+#reset,#yes{background:#9c321f;color:#fff}
+#tap{background:none;border-radius:0}
+summary{position:fixed;top:calc(env(safe-area-inset-top,0px) + 4px);right:8px;list-style:none;font-size:1.5rem;width:48px;height:48px;line-height:48px;padding:0}
+summary::-webkit-details-marker{display:none}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-width:420px;margin:auto;max-height:55%;overflow:auto;background:#fff8f0;border-radius:28px 28px 0 0;padding:12px 20px calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 -4px 20px rgba(0,0,0,.35);text-align:left;z-index:5}
+.sheet p{display:flex;min-height:44px;align-items:center}
+.sheet label{display:flex;flex:1;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+input{accent-color:#9c321f}
+#tap .b:not(.g){background:var(--bb,radial-gradient(circle at 34% 28%,#e7b27a,#a4602f 28%,#6b3418 62%,#2e1308))}
+.b::after{opacity:var(--st,1)}
+#tap.oval .b{width:50px;margin-left:-25px;border-radius:45%}
+:root[data-t] body{background:var(--bg)}
+:root[data-t] header{background:var(--bar)}
+:root[data-t] :is(.card,.sheet){background:var(--card)!important}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.chips button{min-height:44px;padding:4px 14px}
+.chips button[aria-pressed=true]{outline:3px solid var(--gold)}
+#tap.ring .b{width:50px;height:50px;margin-left:-25px}
+#tap.ring.oval .b{width:42px;margin-left:-21px}
+#tap.ring::before{width:200px;height:200px;top:90px;bottom:auto;margin-left:-100px;background:none;border:4px solid #7a1f16;border-radius:50%}
+#tap.ring .b{transition:left .18s,top .18s,opacity .18s}
+#blind{position:fixed;inset:0;z-index:20;background:#000;color:#8a7a6a;touch-action:none;user-select:none;-webkit-user-select:none;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#blind b{font-size:4rem}
+progress{width:80%;accent-color:#c58a1c}
+.hist{white-space:pre-line;line-height:2}
+#chant{margin:0;min-height:1.8em;font-weight:700;white-space:pre-line;line-height:1.8}
+input[type=date],input[type=text]{width:auto;height:auto;font:inherit;padding:4px}
+#grid{display:grid;grid-template-columns:repeat(9,1fr);gap:3px}
+#grid span{text-align:center;border-radius:6px;border:1px solid var(--bead);line-height:1.9}
+#grid .ok{background:#3f7d46;color:#fff}#grid .miss{background:#a8382a;color:#fff}#grid .now{outline:3px solid var(--gold)}
+textarea{width:100%;font:inherit;text-align:center}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:4}
+#tap{height:350px}
+#num{font-size:2rem;line-height:1.2}
+.card{padding:4px 8px}
+.card p{line-height:1.7}
+main{padding-top:4px;touch-action:pan-y}
+main>p:not(#chant){display:none}
+main>.row{margin:6px 0}
+progress{height:8px}
+summary{z-index:6}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;z-index:30;background:#222;color:#fff;border-radius:20px;padding:6px 18px;white-space:nowrap}
+</style>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#7a2b17">
+<link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+<header>ပုတီးစိပ်</header>
+<main>
+<details><summary>⚙️ ဆက်တင်</summary>
+<p><label><input type="checkbox" id="sound"> အသံ</label></p>
+<p><label><input type="checkbox" id="vib"> တုန်ခါမှု</label></p>
+<p><label>ပုတီးအရောင် <select id="color"><option value="none">သစ်သား</option><option value="sepia(.4) saturate(1.5) brightness(1.4)">စန္ဒကူး</option><option value="hue-rotate(90deg)">ကျောက်စိမ်း</option><option value="grayscale(1) brightness(.65)">အနက်</option></select></label></p>
+<p><label>တစ်ပတ်လျှင် <select id="size"><option value="108">၁၀၈</option><option value="54">၅၄</option><option value="27">၂၇</option><option value="9">၉</option></select> လုံး</label></p>
+<p><label>ပုတီးနေရာ (အပေါ် ↔ အောက်) <input type="range" id="pos" min="0" max="260" step="5"></label></p>
+</details>
+<b id="num"></b>
+<button id="tap" aria-label="ပုတီးတစ်လုံး စိပ်ရန်"></button>
+<p>ပုတီးကို ဆွဲ၍ စိပ်ပါ</p>
+<p aria-live="polite">ပြီးသောအပတ် <b id="rounds"></b> · စုစုပေါင်း <b id="total"></b></p>
+<div class="row"><button id="undo">တစ်လုံး ပြန်နုတ်</button><button id="reset">အစမှ ပြန်စ</button></div>
+<div class="row" id="ask" hidden><p>ရေတွက်ထားသမျှ ဖျက်မလား။</p><button id="yes">ဖျက်မည်</button><button id="no">မဖျက်ပါ</button></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const dt=document.querySelector('details'),sm=dt.querySelector('summary');
+document.querySelector('main').appendChild(dt);
+sm.textContent='⚙️';sm.setAttribute('aria-label','ဆက်တင်');
+const sheet=document.createElement('div');sheet.className='sheet';
+sheet.append(...[...dt.children].filter(x=>x!==sm));
+const done=document.createElement('button');done.textContent='ပြီးပြီ';done.onclick=()=>{dt.open=false};
+sheet.append(done);dt.append(sheet);
+const card=document.createElement('div');card.className='card';
+$('num').before(card);card.append($('num'),document.querySelector('[aria-live]'));
+$('tap').after(card);
+const my=n=>String(n).replace(/\d/g,d=>'၀၁၂၃၄၅၆၇၈၉'[d]);
+let s={total:0,size:108,base:0,done:0,sound:true,vib:true,color:'none',pos:40};
+try{Object.assign(s,JSON.parse(localStorage.getItem('pateedi'))||{})}catch(e){}
+function draw(){
+  const n=s.total-s.base;
+  let c=n%s.size; if(!c&&n)c=s.size;
+  const box=$('tap'),keep=new Set();
+  const ring=s.size===9;
+  box.classList.toggle('ring',ring);
+  for(let i=0;ring&&i<9;i++){
+    const a=(n-i-1)/9*2*Math.PI-Math.PI/2,id='r'+i;
+    let el=$(id);
+    if(!el){el=document.createElement('span');el.id=id;box.appendChild(el)}
+    el.className='b'+(i===8?' g':'');
+    el.style.left=`calc(50% + ${100*Math.cos(a)}px)`;
+    el.style.top=165+100*Math.sin(a)+'px';
+    el.style.opacity=i<c?1:.35;keep.add(el);
+  }
+  for(let m=n-2;!ring&&m<=n+4;m++){
+    const k=m-n,y=k>=1?138-(k-1)*66:262-k*66,id='b'+m;
+    let el=$(id);
+    if(!el){el=document.createElement('span');el.id=id;el.style.top=y+'px';box.appendChild(el)}
+    el.className='b'+(m%s.size?'':' g');el.style.top=y+'px';keep.add(el);
+  }
+  [...box.children].forEach(el=>{if(!keep.has(el))el.remove()});
+  $('num').textContent=my(c);
+  $('rounds').textContent=my(s.done+Math.floor(n/s.size));
+  $('total').textContent=my(s.total);
+  $('size').value=s.size;
+  $('sound').checked=s.sound;$('vib').checked=s.vib;$('color').value=s.color;
+  box.style.setProperty('--f',s.color);
+  $('pos').value=s.pos;box.style.marginTop=s.pos+'px';
+  try{localStorage.setItem('pateedi',JSON.stringify(s))}catch(e){}
+}
+const buzz=()=>{};
+$('sound').onchange=e=>{s.sound=e.target.checked;draw()};
+$('vib').onchange=e=>{s.vib=e.target.checked;draw()};
+$('color').onchange=e=>{s.color=e.target.value;draw()};
+$('pos').oninput=e=>{s.pos=+e.target.value;draw()};
+let ac,y0=null;
+function clack(){
+  if(!s.sound)return;
+  try{
+    ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
+    const t=ac.currentTime,v=.92+Math.random()*.16,out=ac.destination;
+    const buf=ac.createBuffer(1,Math.floor(ac.sampleRate*.03),ac.sampleRate),d=buf.getChannelData(0);
+    for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/(d.length*.12));
+    const n=ac.createBufferSource(),f=ac.createBiquadFilter(),ng=ac.createGain();
+    n.buffer=buf;f.type='bandpass';f.frequency.value=2300*v;f.Q.value=2.5;ng.gain.value=.9;
+    n.connect(f);f.connect(ng);ng.connect(out);n.start(t);
+    for(const [hz,vol,len] of [[640,.3,.07],[1480,.14,.04]]){
+      const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=hz*v;
+      g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);
+      o.connect(g);g.connect(out);o.start(t);o.stop(t+len);
+    }
+  }catch(e){}
+}
+function toast(t){
+  const o=document.getElementById('toast')||document.body.appendChild(document.createElement('div'));
+  o.id='toast';o.textContent=t;clearTimeout(o.t);o.t=setTimeout(()=>o.remove(),2000);
+}
+function pull(){
+  s.total++;const full=!((s.total-s.base)%s.size);
+  clack();if(full){setTimeout(clack,150);setTimeout(clack,300)}
+  buzz(full?[200,100,200]:20);draw();
+  if(full)toast('တစ်ပတ် ပြည့်ပါပြီ');
+}
+let acc=0;
+function pt(e){
+  if(s.size!==9)return e.clientY;
+  const r=$('tap').getBoundingClientRect();
+  return Math.atan2(e.clientY-r.top-190,e.clientX-r.left-r.width/2);
+}
+$('tap').onpointerdown=e=>{$('tap').setPointerCapture(e.pointerId);y0=pt(e);acc=0};
+$('tap').onpointerup=$('tap').onpointercancel=()=>{y0=null};
+$('tap').onpointermove=e=>{
+  if(y0===null)return;
+  const p=pt(e);let d=p-y0;y0=p;
+  if(s.size===9){
+    d=Math.atan2(Math.sin(d),Math.cos(d));acc+=d;
+    if(Math.abs(acc)>=.6){acc=0;pull()}
+  }else{
+    acc=Math.max(0,acc+d);
+    if(acc>=50){acc=0;pull()}
+  }
+};
+$('tap').onclick=e=>{if(!e.detail)pull()};
+$('undo').onclick=()=>{
+  if(s.total>s.base){s.total--;draw()}
+};
+$('size').onchange=e=>{
+  s.done+=Math.floor((s.total-s.base)/s.size);
+  s.base=s.total;s.size=+e.target.value;draw();
+};
+$('reset').onclick=()=>$('ask').hidden=false;
+$('no').onclick=()=>$('ask').hidden=true;
+$('yes').onclick=()=>{s.total=s.base=s.done=s.seen=0;$('ask').hidden=true;draw()};
+if(!s.v2){s.v2=1;s.pos=0;s.color='none'}
+$('color').closest('p').hidden=true;
+const ball=(a,b,c)=>`radial-gradient(circle at 34% 28%,${a},${b} 45%,${c})`;
+const beads={wood:['သစ်သား','',1],sandal:['စန္ဒကူး',ball('#ffe0b0','#c8894a','#7a461c'),1],jade:['ကျောက်စိမ်း',ball('#e5fff0','#3fa878','#0d4a32'),0],crystal:['ဖန်',ball('#fff','#bfe0f0','#6d93ad'),0],black:['အနက်',ball('#999','#2b2b2b','#000'),0]};
+const themes={auto:['မူလ'],night:['ည','#0f1830','#eef1ff','#1d2a4a','#27386b'],lotus:['ကြာ','#eef4ea','#1f3322','#ffffff','#3f6b45'],gold:['ရွှေ','#fff3d1','#4a3200','#fffaf0','#8a5f06']};
+const shapes={round:['အဝိုင်း'],oval:['ဘဲဥ']};
+function apply(){
+  const box=$('tap'),root=document.documentElement,b=beads[s.bead]||beads.wood,t=themes[s.theme]||themes.auto;
+  b[1]?box.style.setProperty('--bb',b[1]):box.style.removeProperty('--bb');
+  box.style.setProperty('--st',b[2]);box.classList.toggle('oval',s.shape==='oval');
+  t[1]?root.setAttribute('data-t',s.theme):root.removeAttribute('data-t');
+  ['--bg','--ink','--card','--bar'].forEach((v,i)=>t[1]?root.style.setProperty(v,t[i+1]):root.style.removeProperty(v));
+}
+function picker(title,key,list,first){
+  const h=document.createElement('b'),row=document.createElement('div');h.textContent=title;row.className='chips';
+  for(const k in list){
+    const x=document.createElement('button');x.textContent=list[k][0];x.setAttribute('aria-pressed',(s[key]||first)===k);
+    x.onclick=()=>{s[key]=k;[...row.children].forEach(c=>c.setAttribute('aria-pressed',c===x));apply();draw()};
+    row.append(x);
+  }
+  sheet.prepend(h,row);
+}
+picker('စတိုင်','theme',themes,'auto');
+picker('ပုံသဏ္ဍာန်','shape',shapes,'round');
+picker('ပုတီးအမျိုးအစား','bead',beads,'wood');
+apply();draw();
+let lock=null;
+async function wake(){
+  try{
+    if(s.wake===false){if(lock)await lock.release();lock=null}
+    else if(!lock||lock.released)lock=await navigator.wakeLock.request('screen');
+  }catch(e){}
+}
+document.addEventListener('pointerup',wake);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake()});
+const wp=document.createElement('p'),wl=document.createElement('label'),wc=document.createElement('input');
+wc.type='checkbox';wc.checked=s.wake!==false;
+wc.onchange=()=>{s.wake=wc.checked;draw();wake()};
+wl.append('မျက်နှာပြင် မပိတ်စေ',wc);wp.append(wl);
+const go=document.createElement('button');go.textContent='မျက်စိမှိတ်စိပ်မည်';
+go.onclick=()=>{
+  dt.open=false;wake();
+  const o=document.createElement('div'),num=document.createElement('b'),tip=document.createElement('p'),out=document.createElement('button');
+  o.id='blind';num.textContent=$('num').textContent;
+  tip.textContent='နေရာမရွေး ဆွဲ၍ စိပ်ပါ';out.textContent='ထွက်မည်';
+  let from=null;
+  out.onpointerdown=e=>e.stopPropagation();out.onclick=()=>o.remove();
+  o.onpointerdown=e=>{from=[e.clientX,e.clientY]};
+  o.onpointercancel=()=>{from=null};
+  o.onpointerup=e=>{
+    if(from&&Math.hypot(e.clientX-from[0],e.clientY-from[1])>40){pull();num.textContent=$('num').textContent}
+    from=null;
+  };
+  o.append(num,tip,out);document.body.append(o);
+};
+sheet.prepend(go,wp);
+s.log=s.log||{};s.goal=s.goal||5;s.seen=s.total;
+const today=document.createElement('p'),bar=document.createElement('progress');
+card.append(today,bar);
+const gp=document.createElement('p'),gl=document.createElement('label'),gs=document.createElement('select');
+for(const g of [1,3,5,9,10,20])gs.add(new Option(my(g)+' ပတ်',g));
+gs.value=s.goal;gs.onchange=()=>{s.goal=+gs.value;draw()};
+gl.append('နေ့စဉ်ပန်းတိုင်',gs);gp.append(gl);
+const hh=document.createElement('b'),hist=document.createElement('div');
+hh.textContent='မှတ်တမ်း (၇ ရက်)';hist.className='hist';
+done.before(gp,hh,hist);
+const base=draw;
+draw=function(){
+  const d=s.total-s.seen,key=x=>x.toLocaleDateString('en-CA');
+  if(Math.abs(d)===1){const k=key(new Date());s.log[k]=Math.max(0,(s.log[k]||0)+d/s.size)}
+  s.seen=s.total;
+  base();
+  const day=i=>{const x=new Date();x.setDate(x.getDate()-i);return key(x)};
+  const got=i=>Math.floor((s.log[day(i)]||0)+1e-6);
+  let streak=0,i=s.log[day(0)]?0:1;
+  while(s.log[day(i)]){streak++;i++}
+  today.textContent=`ဒီနေ့ ${my(got(0))}/${my(s.goal)} ပတ်`+(got(0)>=s.goal?' ✓':'');
+  bar.max=s.goal;bar.value=Math.min(s.goal,s.log[day(0)]||0);
+  let t=`ဆက်တိုက် ${my(streak)} ရက်`;
+  for(let j=0;j<7;j++)t+=`\n${day(j)} — ${my(got(j))} ပတ်`;
+  hist.textContent=t;
+};
+const G=['အရဟံ','သမ္မာသမ္ဗုဒ္ဓေါ','ဝိဇ္ဇာစရဏသမ္ပန္နော','သုဂတော','လောကဝိဒူ','အနုတ္တရော ပုရိသဒမ္မသာရထိ','သတ္ထာဒေဝမနုဿာနံ','ဗုဒ္ဓေါ','ဘဂဝါ'];
+const chant=document.createElement('p');chant.id='chant';$('tap').before(chant);
+function field(label,el){const p=document.createElement('p'),l=document.createElement('label');l.append(label,el);p.append(l);done.before(p);return el}
+const pick=field('ဂုဏ်တော် / ဂါထာ',document.createElement('select'));
+pick.add(new Option('မရွေးပါ',''));G.forEach(g=>pick.add(new Option(g,g)));pick.add(new Option('ကိုယ်တိုင်ရေးမည်','own'));
+const own=field('ကိုယ်ပိုင်ဂါထာ',document.createElement('input'));own.type='text';
+const start=field('ကိုးနဝင်း စတင်ရက် (တနင်္လာ)',document.createElement('input'));start.type='date';
+pick.value=s.chant||'';own.value=s.own||'';start.value=s.start||'';
+pick.onchange=()=>{s.chant=pick.value;draw()};
+own.oninput=()=>{s.own=own.value;draw()};
+start.onchange=()=>{
+  const v=start.value;
+  if(v&&new Date(v+'T00:00').getDay()!==1){start.setCustomValidity('တနင်္လာနေ့ကို ရွေးပါ');start.reportValidity();start.value=s.start||'';return}
+  start.setCustomValidity('');s.start=v;
+  if(v&&s.size!==108){s.done+=Math.floor((s.total-s.base)/s.size);s.base=s.total;s.size=108}
+  draw();
+};
+function num(i){return s.table?s.table[Math.floor(i/9)][i%9]:([2,9,4,7,5,3,6,1,8][i%9]-1+Math.floor(i/9))%9+1}
+const rows=()=>Array.from({length:9},(_,a)=>Array.from({length:9},(_,b)=>num(a*9+b)).join('')).join('\n');
+const grid=document.createElement('div');grid.id='grid';done.before(grid);
+const area=field('ဇယား (တစ်ကြောင်းလျှင် တစ်ဆင့်၊ ဂဏန်း ၉ လုံး)',document.createElement('textarea'));area.rows=9;area.value=rows();
+area.onchange=()=>{
+  const t=area.value.replace(/[၀-၉]/g,c=>c.charCodeAt(0)-4160).trim().split('\n').map(r=>r.replace(/[^1-9]/g,''));
+  if(t.length!==9||t.some(r=>r.length!==9)){area.setCustomValidity('၃၍ မရပါ။ ၉ ကြောင်း၊ တစ်ကြောင်းကို ၉ လုံး ဖြည့်ပါ');area.setCustomValidity('၉ ကြောင်း၊ တစ်ကြောင်းကို ဂဏန်း ၉ လုံး ဖြည့်ပါ');area.reportValidity();return}
+  area.setCustomValidity('');s.table=t.map(r=>[...r].map(Number));draw();
+};
+const src=field('ဇယား မူရင်း (စာအုပ်/ဆရာတော်)',document.createElement('input'));src.type='text';src.value=s.src||'';src.oninput=()=>{s.src=src.value;draw()};
+function chart(){
+  grid.textContent='';
+  const today=new Date().toLocaleDateString('en-CA');
+  for(let i=0;i<81;i++){
+    const c=document.createElement('span');c.textContent=my(num(i));
+    if(s.start){
+      const x=new Date(s.start+'T00:00');x.setDate(x.getDate()+i);
+      const k=x.toLocaleDateString('en-CA'),ok=(s.log[k]||0)+1e-6>=num(i);
+      c.className=(ok?'ok':k<today?'miss':'')+(k===today?' now':'');
+      const u=moonOf(k);
+      if(u){c.append(L[u].split(' ')[0]);c.title=L[u]}
+    }
+    grid.append(c);
+  }
+}
+const L={f:'🌕 လပြည့်',n:'🌑 လကွယ်',a:'🌓 လဆန်း ၈ ရက်',b:'🌗 လဆုတ် ၈ ရက်'};
+// Myanmar calendar arithmetic after Yan Naing Aye's mmcal (MIT), modern era only
+const SY=1577917828/4320000,LM=1577917828/53433336,MO=1954168.050623;
+function watat(y){let ed=(SY*(y+3739))%LM;if(ed<(SY/12-LM)*4)ed+=LM;return{w:ed>=LM-(SY/12-LM)*8?1:0,fm:Math.round(SY*y+MO-ed+4.5*LM-.5)}}
+function moonOf(k){
+  const[Y,M,D]=k.split('-').map(Number),j=Date.UTC(Y,M-1,D)/864e5+2440588,y=Math.floor((j-.5-MO)/SY);
+  const now=watat(y);let n=0,p;do{p=watat(y-++n)}while(!p.w&&n<3);
+  const t=now.w?Math.floor((now.fm-p.fm)%354/31)+1:0,b=Math.floor(t/2),c=Math.floor(1/(t+1));
+  let d=j-(p.fm+354*n-102)+1;const len=354+(1-c)*30+b;d-=Math.floor((d-1)/len)*len;
+  const a=Math.floor((d+423)/512);let m=Math.floor((d-b*a+c*a*30+29.26)/29.544);
+  const e=Math.floor((m+12)/16),f=Math.floor((m+11)/16),md=d-Math.floor(29.544*m-29.26)-b*e+c*f*30;
+  m+=f*3-e*4;const ml=30-m%2+(m===3?b:0);
+  return md===15?'f':md===ml?'n':md===8?'a':md===23?'b':null;
+}
+const moon=document.createElement('p');card.append(moon);
+function moonLine(){
+  for(let i=0;i<16;i++){
+    const x=new Date();x.setDate(x.getDate()+i);
+    const k=x.toLocaleDateString('en-CA'),u=moonOf(k);
+    if(u){moon.textContent=(i?'နောက်ဥပုသ် '+my(k):'ဒီနေ့ ဥပုသ်')+' · '+L[u];return}
+  }
+  moon.textContent='';
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)draw()});
+document.addEventListener('pointerdown',e=>{if(dt.open&&!dt.contains(e.target))dt.open=false});
+const plain=draw;
+draw=function(){
+  plain();chart();moonLine();
+  $('size').disabled=!!s.start;
+  own.closest('p').hidden=s.chant!=='own';
+  chant.textContent=s.chant==='own'?s.own||'':s.chant||'';
+  if(!s.start)return;
+  const now=new Date(),[y,m,d]=s.start.split('-').map(Number);
+  const i=Math.round((Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())-Date.UTC(y,m-1,d))/864e5);
+  if(i<0){chant.textContent='ကိုးနဝင်း စမည့်ရက် '+s.start;return}
+  if(i>80){chant.textContent='ကိုးနဝင်း ၈၁ ရက် ပြည့်ပါပြီ';return}
+  const n=num(i);
+  const got=s.log[now.toLocaleDateString('en-CA')]||0;
+  chant.textContent=`အဆင့် ${my(Math.floor(i/9)+1)} · ရက် ${my(i%9+1)}${i%9===4?' · သက်သတ်လွတ်':''}\n${G[n-1]} · ${my(n)} ပတ်`;
+  today.textContent=`ဒီနေ့ ${my(Math.floor(got+1e-6))}/${my(n)} ပတ်`+(got+1e-6>=n?' ✓':'');
+  bar.max=n;bar.value=Math.min(n,got);
+};
+draw();
+</script>
+<style>
+details:not(.more){display:none}
+body{padding-bottom:72px}
+#tap{height:300px}
+main>div>p:not(#chant){display:none}
+.box label:has(>input[type=checkbox]:first-child){flex-direction:row-reverse}
+.box label:has(#size){justify-content:flex-start}
+.box label:has(#size) select{margin-left:auto}
+#toast{bottom:88px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;z-index:10;background:#fff8f0;box-shadow:0 -2px 10px rgba(0,0,0,.2);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;border-radius:0;background:none;min-height:64px;padding:4px}
+nav button[aria-current=page]{color:var(--on);font-weight:700;box-shadow:inset 0 3px var(--on)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) :is(nav,.box){background:#38231a}}
+:root[data-theme=dark] :is(nav,.box){background:#38231a}
+:root[data-t] :is(nav,.box){background:var(--card)}
+.page{text-align:left}
+.box{background:#fffaf4;border-radius:18px;padding:12px 16px;margin:10px 0;box-shadow:0 1px 4px rgba(0,0,0,.14)}
+.box h2{font-size:1rem;margin:0 0 4px;color:var(--on)}
+.box p{margin:8px 0}
+.box label{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.box small{display:block;opacity:.75;line-height:1.9}
+.box select,.box textarea,.box input[type=text],.box input[type=date]{border:1px solid var(--bead);border-radius:10px;background:var(--bg);color:var(--ink)}
+.box input[type=checkbox]{width:24px;height:24px}
+.more summary{position:static;width:auto;height:auto;font-size:1rem;line-height:2.4;cursor:pointer;list-style:revert}
+.more summary::-webkit-details-marker{display:inline-block}
+</style>
+<script>
+const main=document.querySelector('main');
+const mk=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e};
+const home=mk('div'),nw=mk('div','page'),st=mk('div','page');
+home.append(...[...main.children].filter(x=>x!==dt));main.prepend(home,nw,st);
+const box=(page,title,...kids)=>{const b=mk('div','box');b.append(mk('h2','',title),...kids);page.append(b);return b};
+const note=t=>mk('small','',t);
+const more=(title,...kids)=>{const d=mk('details','more');d.append(mk('summary','',title),...kids);return d};
+const P=el=>el.closest('p');
+const now=mk('p');now.style.whiteSpace='pre-line';
+box(nw,'ယနေ့',now);
+box(nw,'စတင်ရက်',P(start),note('တနင်္လာနေ့ တစ်ရက် ရွေးပါ။ ရပ်ချင်ရင် ရက်စွဲကို ဖျက်ပါ။'));
+box(nw,'၈၁ ရက် ဇယား',note('ကွက်ထဲက ဂဏန်း = အပတ်ရေ။ အစိမ်း = ပြီး, အနီ = ပျက်။ တစ်ကြောင်း = အဆင့်တစ်ခု'),grid);
+box(nw,'ရှင်းလင်းချက်',
+ more('ဘယ်လို ဆောက်တည်ရမလဲ',note('အဆင့် ၉ ဆင့်၊ တစ်ဆင့်လျှင် ၉ ရက်၊ စုစုပေါင်း ၈၁ ရက်။ တနင်္လာနေ့ စပါ။ နေ့စဉ် ပြထားသော ဂုဏ်တော်ကို ပြထားသော အပတ်ရေ စိပ်ပါ (တစ်ပတ် ၁၀၈ လုံး)။ အဆင့်တိုင်း၏ ၅ ရက်မြောက်နေ့တွင် သက်သတ်လွတ် စားပါ။')),
+ more('ဂုဏ်တော် အဓိပ္ပါယ်',...['ကိလေသာကင်း၍ ပူဇော်ခံထိုက်','အမှန်တရားကို ကိုယ်တိုင် သိ','အသိပညာနှင့် အကျင့် ပြည့်စုံ','ကောင်းသောလမ်းသို့ ရောက်','လောကကို ကြွင်းမဲ့ သိ','ဆုံးမထိုက်သူကို အတုမရှိ ဆုံးမ','နတ်လူတို့၏ ဆရာ','သစ္စာကို သိ၍ သိစေ','ဘုန်းတော်ကြီးမြတ်'].map((m,i)=>note(my(i+1)+'။ '+G[i]+' — '+m))),
+ more('ဇယား ကိုယ်တိုင်ပြင်ရန်',P(area),P(src)));
+box(st,'စိပ်ပုံ',P($('size')),P($('sound')),P($('vib')),P(wl.firstChild?wc:wc),go,note('မျက်စိမှိတ်စိပ်: မျက်နှာပြင်မည်းသွားပြီး ဘယ်နေရာဆွဲဆွဲ ရေတွက်ပါသည်။'));
+wl.prepend(wc);
+const chips=[...sheet.querySelectorAll('.chips')].flatMap(c=>[c.previousSibling,c]);
+box(st,'အသွင်အပြင်',...chips,P($('pos')));
+box(st,'ဂုဏ်တော် / ဂါထာ',P(pick),P(own),note('ရွေးထားသည်ကို ပုတီးအပေါ်တွင် ပြပါသည်။'));
+box(st,'ပန်းတိုင်နှင့် မှတ်တမ်း',P(gs),hist);
+const nav=mk('nav');document.body.append(nav);
+const tabs=[['📿 ပုတီး',home],['🗓️ ကိုးနဝင်း',nw],['⚙️ ဆက်တင်',st]];
+const show=page=>{tabs.forEach(([,p],i)=>{p.hidden=p!==page;p===page?nav.children[i].setAttribute('aria-current','page'):nav.children[i].removeAttribute('aria-current')});scrollTo(0,0)};
+tabs.forEach(([t,p])=>{const b=mk('button','',t);b.onclick=()=>show(p);nav.append(b)});
+const last=draw;
+draw=function(){last();now.textContent=s.start?chant.textContent+'\n'+today.textContent:'စတင်ရက် မရွေးရသေးပါ။'};
+const gbox=grid.parentNode,legend=grid.previousSibling,veg=mk('div'),tg=mk('div','chips');
+veg.hidden=true;gbox.append(veg);gbox.querySelector('h2').after(tg);
+const views=['ဇယား','🥗 သက်သတ်လွတ်'].map((t,i)=>{
+  const b=mk('button','',t);b.setAttribute('aria-pressed',!i);
+  b.onclick=()=>{grid.hidden=legend.hidden=!!i;veg.hidden=!i;views.forEach((x,j)=>x.setAttribute('aria-pressed',i===j))};
+  tg.append(b);return b;
+});
+function vegTable(){
+  veg.innerHTML='<table><thead><tr><th>အဆင့်</th><th>ရက်</th><th>ရက်စွဲ</th><th>အပတ်</th></tr></thead><tbody></tbody></table>';
+  const body=veg.querySelector('tbody'),t=new Date().toLocaleDateString('en-CA');
+  for(let a=0;a<9;a++){
+    const i=a*9+4,tr=body.insertRow();let date='—';
+    if(s.start){const x=new Date(s.start+'T00:00');x.setDate(x.getDate()+i);const k=x.toLocaleDateString('en-CA');date=my(k);if(k===t)tr.className='now';else if(k<t)tr.className='past'}
+    for(const v of [my(a+1),my(i+1),date,my(num(i))])tr.insertCell().textContent=v;
+  }
+  if(!s.start)veg.append(note('ရက်စွဲ ပေါ်ရန် စတင်ရက် ရွေးပါ။'));
+}
+const css=mk('style');css.textContent='table{width:100%;border-collapse:collapse;text-align:center}th,td{padding:6px 2px;border-bottom:1px solid var(--bead)}tr.now{outline:3px solid var(--gold)}tr.past{opacity:.5}';document.head.append(css);
+const last2=draw;draw=function(){last2();vegTable()};
+const MEAN=['ကိလေသာ ကင်းစင်တော်မူသဖြင့် လူနတ်တို့၏ ပူဇော်အထူးကို ခံယူတော်မူထိုက်သော မြတ်စွာဘုရား','သိသင့်သရွေ့ကို မဖောက်မပြန် ကိုယ်တိုင် အမှန်သိတော်မူသော မြတ်စွာဘုရား','အသိဉာဏ် (ဝိဇ္ဇာ) နှင့် အကျင့် (စရဏ) နှစ်ပါးလုံး ပြည့်စုံတော်မူသော မြတ်စွာဘုရား','ကောင်းသောစကားကို ဆိုတော်မူတတ်၍ ကောင်းသောလမ်းဖြင့် နိဗ္ဗာန်သို့ ကြွတော်မူသော မြတ်စွာဘုရား','လောကအားလုံးကို အကုန်အစင် သိမြင်တော်မူသော မြတ်စွာဘုရား','ဆုံးမထိုက်သူကို အတုမရှိ ဆုံးမတော်မူနိုင်သော မြတ်စွာဘုရား','နတ်လူတို့၏ ဆရာဖြစ်တော်မူသော မြတ်စွာဘုရား','သစ္စာလေးပါးကို ကိုယ်တိုင်သိ၍ သူတစ်ပါးတို့ကို သိစေတော်မူသော မြတ်စွာဘုရား','ဘုန်းတန်ခိုးတော် ခြောက်ပါးနှင့် ပြည့်စုံတော်မူသော မြတ်စွာဘုရား'];
+const rowOf=name=>[...st.querySelectorAll('.chips')].find(r=>r.firstChild.textContent===name);
+const pics=(row,list,style)=>Object.keys(list).forEach((k,i)=>{
+  const b=row.children[i];b.setAttribute('aria-label',list[k][0]);b.textContent='';b.className='pic';
+  const dot=mk('i');style(dot,k);b.append(dot);
+});
+const wood='radial-gradient(circle at 34% 28%,#e7b27a,#a4602f 28%,#6b3418 62%,#2e1308)';
+pics(rowOf(beads.wood[0]),beads,(d,k)=>{d.className='b';d.style.background=beads[k][1]||wood;d.style.setProperty('--st',beads[k][2])});
+pics(rowOf(shapes.round[0]),shapes,(d,k)=>{d.className='b';d.style.background=wood;if(k==='oval'){d.style.width='36px';d.style.borderRadius='45%'}});
+const pc=mk('style');pc.textContent='.chips button.pic{width:60px;height:60px;padding:0;border-radius:50%;background:none}.pic i.b{display:block;position:relative;left:0;width:44px;height:44px;margin:auto}';document.head.append(pc);
+const mean=mk('p');now.after(mean);
+function meaning(){
+  let n=0;
+  if(s.start){const t=new Date(),[y,m,d]=s.start.split('-').map(Number),i=Math.round((Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())-Date.UTC(y,m-1,d))/864e5);if(i>=0&&i<81)n=num(i)}
+  mean.hidden=!n;mean.textContent=n?G[n-1]+' — '+MEAN[n-1]:'';
+}
+const last3=draw;draw=function(){last3();meaning()};
+const rec=mk('div','page');main.append(rec);
+const hbtn=mk('button','','📊 မှတ်တမ်း');tabs.push(['',rec]);hbtn.onclick=()=>show(rec);nav.append(hbtn);
+P(gs).closest('.box').remove();
+const stats=mk('div','stats'),cal=mk('div'),title=mk('b'),head=mk('div','mhead');cal.id='cal';
+let month=0;
+const prev=mk('button','','‹'),next=mk('button','','›');
+prev.onclick=()=>{month--;draw()};next.onclick=()=>{if(month<0){month++;draw()}};
+head.append(prev,title,next);rec.append(stats);
+box(rec,'ပြက္ခဒိန်',head,cal,note('✓ = ပန်းတိုင်ပြည့်၊ အရောင်ဖျော့ = စိပ်ထားသေး။ ဆက်တိုက်ရက်ကို ပန်းတိုင်ပြည့်ရက်ဖြင့် ရေတွက်သည်။'));
+box(rec,'နေ့စဉ်ပန်းတိုင်',P(gs));
+function record(){
+  const iso=d=>d.toLocaleDateString('en-CA'),target=k=>{const i=s.start?Math.round((Date.parse(k)-Date.parse(s.start))/864e5):-1;return i>=0&&i<81?num(i):s.goal},met=k=>(s.log[k]||0)+1e-6>=target(k);
+  const t=new Date(),today0=iso(t),d=new Date(t);
+  let cur=0,best=0,run=0,prevKey=null;if(!met(today0))d.setDate(d.getDate()-1);
+  while(met(iso(d))){cur++;d.setDate(d.getDate()-1)}
+  Object.keys(s.log).filter(met).sort().forEach(k=>{run=prevKey&&Math.round((Date.parse(k)-Date.parse(prevKey))/864e5)===1?run+1:1;prevKey=k;best=Math.max(best,run)});
+  const all=Object.values(s.log).reduce((a,b)=>a+b,0);
+  stats.textContent='';
+  for(const [v,l] of [['🔥 '+my(cur),'ဆက်တိုက်ရက်'],['🏆 '+my(best),'အကောင်းဆုံး'],['📿 '+my(Math.floor(all+1e-6)),'စုစုပေါင်းအပတ်']]){const c=mk('div','box');c.append(mk('b','',v),note(l));stats.append(c)}
+  const first=new Date(t.getFullYear(),t.getMonth()+month,1),y=first.getFullYear(),m=first.getMonth();
+  title.textContent=my(y)+' / '+my(m+1);next.disabled=month>=0;
+  cal.textContent='';
+  for(const w of ['နွေ','လာ','ဂါ','ဟူး','တေး','ကြာ','နေ'])cal.append(mk('small','',w));
+  for(let i=0;i<first.getDay();i++)cal.append(mk('span'));
+  for(let n=1;n<=new Date(y,m+1,0).getDate();n++){
+    const k=iso(new Date(y,m,n));
+    cal.append(mk('span',(met(k)?'ok':(s.log[k]||0)>0?'part':'')+(k===today0?' today':''),met(k)?'✓':my(n)));
+  }
+}
+const rc=mk('style');rc.textContent='.stats{display:flex;gap:8px}.stats .box{flex:1;text-align:center;padding:10px 4px}.stats b{font-size:1.2rem}.mhead{display:flex;justify-content:space-between;align-items:center}#cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}#cal span{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:50%;font-size:.85rem}#cal .part{background:color-mix(in srgb,var(--gold),transparent 65%)}#cal .ok{background:#3f7d46;color:#fff;font-weight:700}#cal .today{outline:3px solid var(--gold)}nav button{font-size:.8rem}';document.head.append(rc);
+const last4=draw;draw=function(){last4();record()};
+show(home);draw();
+
+// Swipe left/right to switch between the app's bottom tabs.
+// Ignore controls and the bead counter so their own gestures keep working.
+let swipeStart = null;
+main.addEventListener('pointerdown', e => {
+  if (e.pointerType === 'mouse') return;
+  if (e.target.closest('button, input, select, textarea, summary, details, nav, #tap, a')) {
+    swipeStart = null;
+    return;
+  }
+  swipeStart = {x: e.clientX, y: e.clientY};
+}, {passive:true});
+
+main.addEventListener('pointerup', e => {
+  if (!swipeStart) return;
+  const dx = e.clientX - swipeStart.x;
+  const dy = e.clientY - swipeStart.y;
+  swipeStart = null;
+  if (Math.abs(dx) < 65 || Math.abs(dx) < Math.abs(dy) * 1.25) return;
+
+  const current = tabs.findIndex(([, page]) => !page.hidden);
+  const nextIndex = dx < 0
+    ? Math.min(tabs.length - 1, current + 1)
+    : Math.max(0, current - 1);
+  if (nextIndex !== current) show(tabs[nextIndex][1]);
+}, {passive:true});
+
+main.addEventListener('pointercancel', () => { swipeStart = null; }, {passive:true});
+</script>
+<style>
+.box p:has(#vib){display:none}
+#tap:not(.ring)::before{width:6px;margin-left:-3px;background:repeating-linear-gradient(35deg,#8e241a 0 3px,#4d0f0a 3px 5px)}
+.b{box-shadow:0 8px 10px rgba(30,10,0,.45),0 2px 3px rgba(30,10,0,.5)}
+.b::after{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.02 .22' numOctaves='4' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .15 0 0 0 0 .05 0 0 0 0 0 2.6 0 0 0 -1'/%3E%3C/filter%3E%3Crect width='64' height='64' filter='url(%23f)'/%3E%3C/svg%3E") center/cover;transform:rotate(8deg)}
+.b:nth-child(3n)::after{transform:rotate(-24deg)}
+.b:nth-child(3n+1)::after{transform:rotate(155deg)}
+.b::before{content:"";position:absolute;inset:0;border-radius:inherit;z-index:1;box-shadow:inset -7px -9px 14px rgba(20,5,0,.6),inset 3px 3px 6px rgba(255,225,180,.25);background:radial-gradient(ellipse 22% 15% at 34% 25%,rgba(255,250,235,.75),transparent 100%),radial-gradient(ellipse 18% 7% at 50% 1%,#1a0802 60%,transparent 100%)}
+</style>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script>
+</body>
+</html>
